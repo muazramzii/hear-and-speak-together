@@ -1,0 +1,33 @@
+name: Extended Whisper benchmark
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu-int8:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: ai/benchmarks
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build pinned CPU environment
+        run: docker compose build bench
+      - name: Prepare verified public samples and pinned models
+        run: docker compose run --rm prepare
+      - name: Compare both models without network access
+        run: |
+          docker compose run --name measured bench
+          docker cp measured:/results ./measured
+      - uses: actions/upload-artifact@v4
+        with:
+          name: whisper-cpu-int8
+          path: ai/benchmarks/measured/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove ephemeral benchmark containers
+        if: always()
+        run: docker compose down --volumes

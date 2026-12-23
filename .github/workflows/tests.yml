@@ -113,3 +113,32 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+  benchmark-checks:
+    name: Benchmark regressions and security
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Offline decoding, silence, invalid audio and metric checks
+        run: python -m unittest discover -s ai/benchmarks -v
+      - name: Check benchmark dependency advisories
+        run: |
+          python -m pip install pip-audit
+          pip-audit --no-deps --disable-pip -r ai/benchmarks/requirements.lock
+      - name: Check for secrets in benchmark and workflow files
+        run: |
+          for dir in ai/benchmarks docs/models .github/workflows; do
+            docker run --rm -v "$PWD/$dir:/src:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 dir --redact --no-banner /src
+          done
+      - name: Validate the benchmark image and read-only cache mount
+        run: |
+          docker compose -f ai/benchmarks/compose.yaml config -q
+          docker compose -f ai/benchmarks/compose.yaml build bench
+          docker compose -f ai/benchmarks/compose.yaml run --rm bench python -m unittest discover -v

@@ -1,0 +1,31 @@
+name: hearspeak-benchmark
+x-base: &base
+  build:
+    context: ../..
+    dockerfile: ai/benchmarks/Dockerfile
+  image: hs-benchmark:step3
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+services:
+  prepare:
+    <<: *base
+    volumes:
+      - cache:/cache
+      - fixtures:/fixtures
+    command: ["python", "prepare.py", "/fixtures", "--models", "/cache"]
+  bench:
+    <<: *base
+    network_mode: none
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - cache:/cache:ro
+      - fixtures:/fixtures:ro
+      - results:/results
+    command: ["python", "suite.py"]
+volumes:
+  cache:
+  fixtures:
+  results:

@@ -214,3 +214,9 @@ cd backend && .venv\Scripts\python.exe manage.py test
 ```bash
 cd mobile && flutter test
 ```
+
+## Offline Whisper comparison
+
+See [measured CPU results and limitations](docs/ai/WHISPER_BENCHMARK.md) and the [pinned model registry](docs/models/registry.json).
+Run the [benchmark](ai/benchmarks/README.md) separately from Django. The comparison does not change serving configuration or validate pronunciation scores.
+The normal test workflow runs fixture-free checks. The extended workflow is manual.
