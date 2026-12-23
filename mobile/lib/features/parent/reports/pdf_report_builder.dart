@@ -45,7 +45,11 @@ class PdfReportBuilder {
               pw.SizedBox(height: 20),
               _weeklyTrendSection(report),
               pw.SizedBox(height: 20),
-              _phonemeSection('Strong Sounds', report.phonemes.strong, _emerald),
+              _phonemeSection(
+                'Strong Sounds',
+                report.phonemes.strong,
+                _emerald,
+              ),
               pw.SizedBox(height: 16),
               _phonemeSection('Weak Sounds', report.phonemes.weak, _amber),
               pw.SizedBox(height: 20),
@@ -110,7 +114,11 @@ class PdfReportBuilder {
         pw.SizedBox(height: 8),
         pw.Text(
           "${student.name}'s Learning Report",
-          style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: _ink),
+          style: pw.TextStyle(
+            fontSize: 22,
+            fontWeight: pw.FontWeight.bold,
+            color: _ink,
+          ),
         ),
         pw.SizedBox(height: 4),
         pw.Text(
@@ -129,7 +137,11 @@ class PdfReportBuilder {
       padding: const pw.EdgeInsets.only(bottom: 8),
       child: pw.Text(
         title,
-        style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold, color: _ink),
+        style: pw.TextStyle(
+          fontSize: 14,
+          fontWeight: pw.FontWeight.bold,
+          color: _ink,
+        ),
       ),
     );
   }
@@ -181,11 +193,18 @@ class PdfReportBuilder {
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text(label, style: const pw.TextStyle(fontSize: 8, color: _slate)),
+            pw.Text(
+              label,
+              style: const pw.TextStyle(fontSize: 8, color: _slate),
+            ),
             pw.SizedBox(height: 4),
             pw.Text(
               value,
-              style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold, color: _indigo),
+              style: pw.TextStyle(
+                fontSize: 16,
+                fontWeight: pw.FontWeight.bold,
+                color: _indigo,
+              ),
             ),
           ],
         ),
@@ -200,11 +219,16 @@ class PdfReportBuilder {
     final mondayThisWeek = now.subtract(Duration(days: now.weekday - 1));
 
     for (final point in report.trend) {
-      final daysFromMonday = point.date
-          .difference(
-            DateTime(mondayThisWeek.year, mondayThisWeek.month, mondayThisWeek.day),
-          )
-          .inDays;
+      final daysFromMonday =
+          point.date
+              .difference(
+                DateTime(
+                  mondayThisWeek.year,
+                  mondayThisWeek.month,
+                  mondayThisWeek.day,
+                ),
+              )
+              .inDays;
       if (daysFromMonday >= 0 && daysFromMonday < 7) {
         slots[daysFromMonday] = point.averageScore;
       }
@@ -333,7 +357,10 @@ class PdfReportBuilder {
       children: [
         _sectionTitle('Category Mastery'),
         if (sorted.isEmpty)
-          pw.Text('No category data yet.', style: const pw.TextStyle(fontSize: 10, color: _slate))
+          pw.Text(
+            'No category data yet.',
+            style: const pw.TextStyle(fontSize: 10, color: _slate),
+          )
         else
           pw.Column(
             children: [
@@ -383,7 +410,10 @@ class PdfReportBuilder {
                         width: 30,
                         child: pw.Text(
                           '${category.averageScore}%',
-                          style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
+                          style: pw.TextStyle(
+                            fontSize: 9,
+                            fontWeight: pw.FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -426,8 +456,7 @@ class PdfReportBuilder {
   static String _recommendationText(Recommendation recommendation) {
     final words = recommendation.words.map((w) => w.text).join(', ');
     return switch (recommendation.type) {
-      'practise_words' =>
-        'Practise again: $words (scoring below target).',
+      'practise_words' => 'Practise again: $words (scoring below target).',
       'revisit_categories' =>
         'Revisit ${recommendation.categories.map((c) => c.name).join(', ')} (below target average).',
       'gentle_reminder' =>

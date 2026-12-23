@@ -77,7 +77,5 @@ final teacherInvitationRepositoryProvider =
 
 final teacherInvitationsProvider =
     FutureProvider.autoDispose<List<TeacherInvitation>>((ref) {
-      return ref
-          .watch(teacherInvitationRepositoryProvider)
-          .fetchInvitations();
+      return ref.watch(teacherInvitationRepositoryProvider).fetchInvitations();
     });

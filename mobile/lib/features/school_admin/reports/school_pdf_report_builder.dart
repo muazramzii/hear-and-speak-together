@@ -45,19 +45,19 @@ class SchoolPdfReportBuilder {
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(32),
-        header: (context) =>
-            _header(school, generatedAt, logoBytes: logoBytes),
-        build: (context) => [
-          _overviewSection(overview),
-          pw.SizedBox(height: 20),
-          _classroomRankingSection(classrooms),
-          pw.SizedBox(height: 20),
-          _phonemeSection(phonemes),
-          pw.SizedBox(height: 20),
-          _trendSection(trend, range),
-          pw.SizedBox(height: 20),
-          _recommendationsSection(recommendations),
-        ],
+        header: (context) => _header(school, generatedAt, logoBytes: logoBytes),
+        build:
+            (context) => [
+              _overviewSection(overview),
+              pw.SizedBox(height: 20),
+              _classroomRankingSection(classrooms),
+              pw.SizedBox(height: 20),
+              _phonemeSection(phonemes),
+              pw.SizedBox(height: 20),
+              _trendSection(trend, range),
+              pw.SizedBox(height: 20),
+              _recommendationsSection(recommendations),
+            ],
       ),
     );
 
@@ -249,12 +249,10 @@ class SchoolPdfReportBuilder {
   }
 
   static pw.Widget _classroomRankingSection(List<ClassroomAnalytics> rows) {
-    final ranked = [...rows]
-      ..sort(
-        (a, b) => b.averagePronunciationScore.compareTo(
-          a.averagePronunciationScore,
-        ),
-      );
+    final ranked = [...rows]..sort(
+      (a, b) =>
+          b.averagePronunciationScore.compareTo(a.averagePronunciationScore),
+    );
 
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -309,7 +307,8 @@ class SchoolPdfReportBuilder {
                             ),
                             if (ranked[i].averagePronunciationScore < 100)
                               pw.Expanded(
-                                flex: 100 -
+                                flex:
+                                    100 -
                                     ranked[i].averagePronunciationScore.clamp(
                                       0,
                                       99,
@@ -400,7 +399,10 @@ class SchoolPdfReportBuilder {
   /// Rendered as individually-labelled bars for a short window; a longer
   /// custom/monthly window drops per-bar labels (there is no room for 30+
   /// on an A4 page) and shows only the range's start/end dates instead.
-  static pw.Widget _trendSection(List<DailyTrend> trend, ReportDateRange range) {
+  static pw.Widget _trendSection(
+    List<DailyTrend> trend,
+    ReportDateRange range,
+  ) {
     if (trend.isEmpty) {
       return pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -434,10 +436,7 @@ class SchoolPdfReportBuilder {
                       if (showLabels && point.attempts > 0)
                         pw.Text(
                           '${point.averageScore}',
-                          style: const pw.TextStyle(
-                            fontSize: 7,
-                            color: _slate,
-                          ),
+                          style: const pw.TextStyle(fontSize: 7, color: _slate),
                         ),
                       pw.SizedBox(height: 2),
                       pw.Container(
@@ -524,9 +523,8 @@ class SchoolPdfReportBuilder {
 
     if (classrooms.isNotEmpty) {
       final lowest = classrooms.reduce(
-        (a, b) => a.averagePronunciationScore <= b.averagePronunciationScore
-            ? a
-            : b,
+        (a, b) =>
+            a.averagePronunciationScore <= b.averagePronunciationScore ? a : b,
       );
       recommendations.add(
         '${lowest.classroomName} has the lowest average score '

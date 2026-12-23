@@ -36,38 +36,44 @@ void main() {
       expect(pending.single.totalRounds, 5);
     });
 
-    test('flush submits every entry and empties the queue on success', () async {
-      final queue = PendingQuizQueue(SharedPreferences.getInstance());
-      await queue.enqueue(_submission(lessonId: 1));
-      await queue.enqueue(_submission(lessonId: 2));
+    test(
+      'flush submits every entry and empties the queue on success',
+      () async {
+        final queue = PendingQuizQueue(SharedPreferences.getInstance());
+        await queue.enqueue(_submission(lessonId: 1));
+        await queue.enqueue(_submission(lessonId: 2));
 
-      final submitted = <int>[];
-      await queue.flush((submission) async {
-        submitted.add(submission.lessonId);
-      });
+        final submitted = <int>[];
+        await queue.flush((submission) async {
+          submitted.add(submission.lessonId);
+        });
 
-      expect(submitted, [1, 2]);
-      expect(await queue.read(), isEmpty);
-    });
+        expect(submitted, [1, 2]);
+        expect(await queue.read(), isEmpty);
+      },
+    );
 
-    test('a submission that fails stays queued, and later ones are not attempted', () async {
-      final queue = PendingQuizQueue(SharedPreferences.getInstance());
-      await queue.enqueue(_submission(lessonId: 1));
-      await queue.enqueue(_submission(lessonId: 2));
-      await queue.enqueue(_submission(lessonId: 3));
+    test(
+      'a submission that fails stays queued, and later ones are not attempted',
+      () async {
+        final queue = PendingQuizQueue(SharedPreferences.getInstance());
+        await queue.enqueue(_submission(lessonId: 1));
+        await queue.enqueue(_submission(lessonId: 2));
+        await queue.enqueue(_submission(lessonId: 3));
 
-      final attempted = <int>[];
-      await queue.flush((submission) async {
-        attempted.add(submission.lessonId);
-        if (submission.lessonId == 2) {
-          throw Exception('still offline');
-        }
-      });
+        final attempted = <int>[];
+        await queue.flush((submission) async {
+          attempted.add(submission.lessonId);
+          if (submission.lessonId == 2) {
+            throw Exception('still offline');
+          }
+        });
 
-      expect(attempted, [1, 2]);
-      final remaining = await queue.read();
-      expect(remaining.map((s) => s.lessonId), [2, 3]);
-    });
+        expect(attempted, [1, 2]);
+        final remaining = await queue.read();
+        expect(remaining.map((s) => s.lessonId), [2, 3]);
+      },
+    );
 
     test('flushing an empty queue calls the submitter zero times', () async {
       final queue = PendingQuizQueue(SharedPreferences.getInstance());

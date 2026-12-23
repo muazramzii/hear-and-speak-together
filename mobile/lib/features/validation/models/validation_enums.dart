@@ -34,8 +34,7 @@ enum CompletionStatus {
       (status) =>
           status.label.toLowerCase() == normalized ||
           status.name.toLowerCase() == normalized,
-      orElse:
-          () => throw FormatException('Unknown completion status: $value'),
+      orElse: () => throw FormatException('Unknown completion status: $value'),
     );
   }
 }

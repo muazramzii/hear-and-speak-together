@@ -18,9 +18,18 @@ SupervisedStudent _student({String name = 'Ali'}) {
 
 ProgressReport _report() {
   return ProgressReport.fromJson(const {
-    'summary': {'average_score': 82, 'practice_sessions': 12, 'lessons_completed': 3},
+    'summary': {
+      'average_score': 82,
+      'practice_sessions': 12,
+      'lessons_completed': 3,
+    },
     'categories': [
-      {'category_id': 1, 'name': 'Animals', 'average_score': 91, 'is_weak': false},
+      {
+        'category_id': 1,
+        'name': 'Animals',
+        'average_score': 91,
+        'is_weak': false,
+      },
       {'category_id': 2, 'name': 'Food', 'average_score': 60, 'is_weak': true},
     ],
     'trend': [
@@ -37,7 +46,13 @@ ProgressReport _report() {
         },
       ],
       'strong': [
-        {'phoneme': 'k', 'frequency': 0, 'occurrences': 0, 'sample_size': 4, 'examples': []},
+        {
+          'phoneme': 'k',
+          'frequency': 0,
+          'occurrences': 0,
+          'sample_size': 4,
+          'examples': [],
+        },
       ],
     },
     'weekly_comparison': {
@@ -53,7 +68,13 @@ ProgressReport _report() {
         'type': 'practise_words',
         'reason': 'below_target_score',
         'words': [
-          {'word_id': 3, 'text': 'gajah', 'lesson_id': 2, 'average_score': 55, 'attempts': 3},
+          {
+            'word_id': 3,
+            'text': 'gajah',
+            'lesson_id': 2,
+            'average_score': 55,
+            'attempts': 3,
+          },
         ],
       },
     ],

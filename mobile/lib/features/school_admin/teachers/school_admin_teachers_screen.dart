@@ -47,10 +47,11 @@ class SchoolAdminTeachersScreen extends ConsumerWidget {
             Expanded(
               child: invitationsAsync.when(
                 loading: () => const _TeachersSkeleton(),
-                error: (error, _) => _ErrorState(
-                  message: error is ApiException ? error.message : '$error',
-                  onRetry: () => ref.invalidate(teacherInvitationsProvider),
-                ),
+                error:
+                    (error, _) => _ErrorState(
+                      message: error is ApiException ? error.message : '$error',
+                      onRetry: () => ref.invalidate(teacherInvitationsProvider),
+                    ),
                 data: (invitations) {
                   if (invitations.isEmpty) {
                     return Center(
@@ -79,14 +80,15 @@ class SchoolAdminTeachersScreen extends ConsumerWidget {
                   }
 
                   return RefreshIndicator(
-                    onRefresh: () async =>
-                        ref.invalidate(teacherInvitationsProvider),
+                    onRefresh:
+                        () async => ref.invalidate(teacherInvitationsProvider),
                     child: ListView.separated(
                       padding: const EdgeInsets.all(16),
                       itemCount: invitations.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) =>
-                          _InvitationCard(invitation: invitations[index]),
+                      itemBuilder:
+                          (context, index) =>
+                              _InvitationCard(invitation: invitations[index]),
                     ),
                   );
                 },
@@ -134,9 +136,9 @@ class _InvitationCardState extends ConsumerState<_InvitationCard> {
       ClipboardData(text: widget.invitation.invitationCode),
     );
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invitation code copied')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Invitation code copied')));
     }
   }
 
@@ -150,9 +152,9 @@ class _InvitationCardState extends ConsumerState<_InvitationCard> {
     } on ApiException catch (error) {
       if (mounted) {
         setState(() => _busy = false);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.fieldMessage ?? error.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.fieldMessage ?? error.message)),
+        );
       }
     }
   }
@@ -160,23 +162,24 @@ class _InvitationCardState extends ConsumerState<_InvitationCard> {
   Future<void> _deactivate() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Deactivate invitation'),
-        content: Text(
-          'The code for ${widget.invitation.email} will stop working. '
-          'This cannot be undone from here - invite them again if needed.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+      builder:
+          (dialogContext) => AlertDialog(
+            title: const Text('Deactivate invitation'),
+            content: Text(
+              'The code for ${widget.invitation.email} will stop working. '
+              'This cannot be undone from here - invite them again if needed.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Deactivate'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Deactivate'),
-          ),
-        ],
-      ),
     );
     if (!(confirmed ?? false)) return;
 
@@ -189,9 +192,9 @@ class _InvitationCardState extends ConsumerState<_InvitationCard> {
     } on ApiException catch (error) {
       if (mounted) {
         setState(() => _busy = false);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.fieldMessage ?? error.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.fieldMessage ?? error.message)),
+        );
       }
     }
   }
@@ -214,22 +217,21 @@ class _InvitationCardState extends ConsumerState<_InvitationCard> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 3,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: widget.invitation.isExpired
-                      ? palette.amberSoft
-                      : palette.emeraldSoft,
+                  color:
+                      widget.invitation.isExpired
+                          ? palette.amberSoft
+                          : palette.emeraldSoft,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   _expiryLabel,
                   style: TextStyle(
-                    color: widget.invitation.isExpired
-                        ? palette.amber
-                        : palette.emerald,
+                    color:
+                        widget.invitation.isExpired
+                            ? palette.amber
+                            : palette.emerald,
                     fontWeight: FontWeight.w700,
                     fontSize: 11,
                   ),
@@ -243,10 +245,7 @@ class _InvitationCardState extends ConsumerState<_InvitationCard> {
             borderRadius: BorderRadius.circular(10),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: palette.surfaceAlt,
                 borderRadius: BorderRadius.circular(10),
@@ -283,11 +282,7 @@ class _InvitationCardState extends ConsumerState<_InvitationCard> {
               ),
               TextButton.icon(
                 onPressed: _busy ? null : _deactivate,
-                icon: Icon(
-                  Icons.block_rounded,
-                  size: 18,
-                  color: palette.amber,
-                ),
+                icon: Icon(Icons.block_rounded, size: 18, color: palette.amber),
                 label: Text(
                   'Deactivate',
                   style: TextStyle(color: palette.amber),
@@ -354,7 +349,10 @@ class _InviteTeacherSheetState extends ConsumerState<_InviteTeacherSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Invite a teacher', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            'Invite a teacher',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: 4),
           Text(
             'They join using a code - no email is sent from this app.',
@@ -408,16 +406,17 @@ class _TeachersSkeleton extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       itemCount: 4,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (_, _) => const AnalyticsCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SkeletonBox(width: 160, height: 18),
-            SizedBox(height: 12),
-            SkeletonBox(height: 44, borderRadius: 10),
-          ],
-        ),
-      ),
+      itemBuilder:
+          (_, _) => const AnalyticsCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SkeletonBox(width: 160, height: 18),
+                SizedBox(height: 12),
+                SkeletonBox(height: 44, borderRadius: 10),
+              ],
+            ),
+          ),
     );
   }
 }

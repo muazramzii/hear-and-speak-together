@@ -49,8 +49,7 @@ class Observation {
               : Duration(seconds: int.parse(seconds)),
       errors: int.tryParse(row['errors']?.trim() ?? '') ?? 0,
       assistanceGiven:
-          (row['assistance_given']?.trim().toLowerCase() ?? 'false') ==
-          'true',
+          (row['assistance_given']?.trim().toLowerCase() ?? 'false') == 'true',
       notes: row['notes']?.trim() ?? '',
     );
   }

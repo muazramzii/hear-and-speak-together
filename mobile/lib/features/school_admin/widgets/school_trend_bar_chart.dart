@@ -24,7 +24,11 @@ import '../../parent/widgets/parent_widgets.dart';
 /// print 90 of them legibly, matching the same threshold
 /// `SchoolPdfReportBuilder`'s own trend section uses for the same reason.
 class SchoolTrendBarChart extends StatelessWidget {
-  const SchoolTrendBarChart({super.key, required this.trend, this.title = '7-Day Trend'});
+  const SchoolTrendBarChart({
+    super.key,
+    required this.trend,
+    this.title = '7-Day Trend',
+  });
 
   /// Oldest first, exactly as `GET /api/schools/analytics/trends/` returns
   /// it.
@@ -79,21 +83,24 @@ class SchoolTrendBarChart extends StatelessWidget {
                               child: TweenAnimationBuilder<double>(
                                 tween: Tween(
                                   begin: 0,
-                                  end: day.attempts > 0
-                                      ? day.averageScore / maxScore
-                                      : 0.04,
+                                  end:
+                                      day.attempts > 0
+                                          ? day.averageScore / maxScore
+                                          : 0.04,
                                 ),
                                 duration: const Duration(milliseconds: 600),
                                 curve: Curves.easeOutCubic,
-                                builder: (context, fraction, _) => Container(
-                                  height: 80 * fraction.clamp(0.04, 1.0),
-                                  decoration: BoxDecoration(
-                                    color: day.attempts > 0
-                                        ? palette.indigo
-                                        : palette.surfaceAlt,
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                ),
+                                builder:
+                                    (context, fraction, _) => Container(
+                                      height: 80 * fraction.clamp(0.04, 1.0),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            day.attempts > 0
+                                                ? palette.indigo
+                                                : palette.surfaceAlt,
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                    ),
                               ),
                             ),
                             if (showLabels) const SizedBox(height: 6),

@@ -84,10 +84,7 @@ class _FakeSchoolAnalyticsRepository implements SchoolAnalyticsRepository {
   }) async => phonemes;
 
   @override
-  Future<List<DailyTrend>> fetchTrends({
-    int days = 7,
-    int? classroomId,
-  }) async {
+  Future<List<DailyTrend>> fetchTrends({int days = 7, int? classroomId}) async {
     requestedDays.add(days);
     return trends;
   }
@@ -120,8 +117,10 @@ class _FakeClassroomRepository implements ClassroomRepository {
   final List<Classroom> classrooms;
 
   @override
-  Future<List<Classroom>> fetchClassrooms({bool? active, String? search}) async =>
-      classrooms;
+  Future<List<Classroom>> fetchClassrooms({
+    bool? active,
+    String? search,
+  }) async => classrooms;
 
   @override
   Future<ClassroomDetail> fetchClassroomDetail(int id) =>
@@ -167,9 +166,7 @@ Widget _wrap(Widget child, List<Override> overrides) {
 
 void main() {
   group('SchoolAdminDashboardScreen', () {
-    testWidgets('shows a skeleton while the school is loading', (
-      tester,
-    ) async {
+    testWidgets('shows a skeleton while the school is loading', (tester) async {
       final completer = Completer<School?>();
       await tester.pumpWidget(
         _wrap(const SchoolAdminDashboardScreen(), [
@@ -189,9 +186,7 @@ void main() {
     testWidgets('shows the no-school empty state', (tester) async {
       await tester.pumpWidget(
         _wrap(const SchoolAdminDashboardScreen(), [
-          schoolRepositoryProvider.overrideWithValue(
-            _FakeSchoolRepository(),
-          ),
+          schoolRepositoryProvider.overrideWithValue(_FakeSchoolRepository()),
         ]),
       );
       await tester.pumpAndSettle();
@@ -366,42 +361,47 @@ void main() {
       expect(find.textContaining('No report available yet'), findsOneWidget);
     });
 
-    testWidgets('shows the no-activity empty state when the trend is all zero', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrap(const SchoolAdminReportsScreen(), [
-          schoolRepositoryProvider.overrideWithValue(_FakeSchoolRepository()),
-          schoolAnalyticsRepositoryProvider.overrideWithValue(
-            _FakeSchoolAnalyticsRepository(
-              overview: const SchoolOverview(
-                totalStudents: 5,
-                totalTeachers: 1,
-                totalClassrooms: 1,
-                activeStudentsToday: 0,
-                weeklyAverageScore: null,
-                monthlyAverageScore: null,
+    testWidgets(
+      'shows the no-activity empty state when the trend is all zero',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(const SchoolAdminReportsScreen(), [
+            schoolRepositoryProvider.overrideWithValue(_FakeSchoolRepository()),
+            schoolAnalyticsRepositoryProvider.overrideWithValue(
+              _FakeSchoolAnalyticsRepository(
+                overview: const SchoolOverview(
+                  totalStudents: 5,
+                  totalTeachers: 1,
+                  totalClassrooms: 1,
+                  activeStudentsToday: 0,
+                  weeklyAverageScore: null,
+                  monthlyAverageScore: null,
+                ),
+                trends: [
+                  DailyTrend(
+                    date: DateTime.now(),
+                    attempts: 0,
+                    averageScore: 0,
+                  ),
+                ],
               ),
-              trends: [
-                DailyTrend(date: DateTime.now(), attempts: 0, averageScore: 0),
-              ],
             ),
-          ),
-        ]),
-      );
-      await tester.pumpAndSettle();
-      // The Trend section sits below the fold in the test surface's
-      // default viewport - ListView virtualizes its children, so it
-      // isn't built (and can't be found) until scrolled into view.
-      final emptyState = find.text('No activity recorded in this period.');
-      await tester.scrollUntilVisible(
-        emptyState,
-        300.0,
-        scrollable: find.byType(Scrollable),
-      );
+          ]),
+        );
+        await tester.pumpAndSettle();
+        // The Trend section sits below the fold in the test surface's
+        // default viewport - ListView virtualizes its children, so it
+        // isn't built (and can't be found) until scrolled into view.
+        final emptyState = find.text('No activity recorded in this period.');
+        await tester.scrollUntilVisible(
+          emptyState,
+          300.0,
+          scrollable: find.byType(Scrollable),
+        );
 
-      expect(emptyState, findsOneWidget);
-    });
+        expect(emptyState, findsOneWidget);
+      },
+    );
 
     testWidgets(
       'tapping a filter chip re-fetches the trend with a new day count',
@@ -422,12 +422,8 @@ void main() {
 
         await tester.pumpWidget(
           _wrap(const SchoolAdminReportsScreen(), [
-            schoolRepositoryProvider.overrideWithValue(
-              _FakeSchoolRepository(),
-            ),
-            schoolAnalyticsRepositoryProvider.overrideWithValue(
-              analyticsRepo,
-            ),
+            schoolRepositoryProvider.overrideWithValue(_FakeSchoolRepository()),
+            schoolAnalyticsRepositoryProvider.overrideWithValue(analyticsRepo),
           ]),
         );
         await tester.pumpAndSettle();
@@ -478,15 +474,17 @@ void main() {
         initialLocation: '/dashboard',
         routes: [
           StatefulShellRoute.indexedStack(
-            builder: (context, state, navigationShell) =>
-                SchoolAdminShell(navigationShell: navigationShell),
+            builder:
+                (context, state, navigationShell) =>
+                    SchoolAdminShell(navigationShell: navigationShell),
             branches: [
               StatefulShellBranch(
                 routes: [
                   GoRoute(
                     path: '/dashboard',
-                    builder: (context, state) =>
-                        const Scaffold(body: Text('Dashboard body')),
+                    builder:
+                        (context, state) =>
+                            const Scaffold(body: Text('Dashboard body')),
                   ),
                 ],
               ),
@@ -494,8 +492,9 @@ void main() {
                 routes: [
                   GoRoute(
                     path: '/teachers',
-                    builder: (context, state) =>
-                        const Scaffold(body: Text('Teachers body')),
+                    builder:
+                        (context, state) =>
+                            const Scaffold(body: Text('Teachers body')),
                   ),
                 ],
               ),
@@ -503,8 +502,9 @@ void main() {
                 routes: [
                   GoRoute(
                     path: '/classrooms',
-                    builder: (context, state) =>
-                        const Scaffold(body: Text('Classrooms body')),
+                    builder:
+                        (context, state) =>
+                            const Scaffold(body: Text('Classrooms body')),
                   ),
                 ],
               ),
@@ -512,8 +512,9 @@ void main() {
                 routes: [
                   GoRoute(
                     path: '/reports',
-                    builder: (context, state) =>
-                        const Scaffold(body: Text('Reports body')),
+                    builder:
+                        (context, state) =>
+                            const Scaffold(body: Text('Reports body')),
                   ),
                 ],
               ),
@@ -521,8 +522,9 @@ void main() {
                 routes: [
                   GoRoute(
                     path: '/settings',
-                    builder: (context, state) =>
-                        const Scaffold(body: Text('Settings body')),
+                    builder:
+                        (context, state) =>
+                            const Scaffold(body: Text('Settings body')),
                   ),
                 ],
               ),

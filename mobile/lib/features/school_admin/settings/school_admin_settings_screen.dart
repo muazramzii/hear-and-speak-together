@@ -38,10 +38,11 @@ class SchoolAdminSettingsScreen extends ConsumerWidget {
             _SectionLabel('School'),
             schoolAsync.when(
               loading: () => const SkeletonBox(height: 140, borderRadius: 16),
-              error: (error, _) => _ErrorCard(
-                message: error is ApiException ? error.message : '$error',
-                onRetry: () => ref.invalidate(mySchoolProvider),
-              ),
+              error:
+                  (error, _) => _ErrorCard(
+                    message: error is ApiException ? error.message : '$error',
+                    onRetry: () => ref.invalidate(mySchoolProvider),
+                  ),
               data: (school) => _SchoolProfileCard(school: school),
             ),
             const SizedBox(height: 20),
@@ -73,9 +74,10 @@ class SchoolAdminSettingsScreen extends ConsumerWidget {
                         ),
                       ],
                       selected: {preferences.themeMode},
-                      onSelectionChanged: (selection) => ref
-                          .read(parentPreferencesProvider.notifier)
-                          .setThemeMode(selection.first),
+                      onSelectionChanged:
+                          (selection) => ref
+                              .read(parentPreferencesProvider.notifier)
+                              .setThemeMode(selection.first),
                     ),
                   ),
                   const Divider(height: 1),
@@ -87,9 +89,10 @@ class SchoolAdminSettingsScreen extends ConsumerWidget {
                       max: 1.4,
                       divisions: 4,
                       label: '${(preferences.textScale * 100).round()}%',
-                      onChanged: (value) => ref
-                          .read(parentPreferencesProvider.notifier)
-                          .setTextScale(value),
+                      onChanged:
+                          (value) => ref
+                              .read(parentPreferencesProvider.notifier)
+                              .setTextScale(value),
                     ),
                   ),
                 ],
@@ -142,24 +145,25 @@ class SchoolAdminSettingsScreen extends ConsumerWidget {
                 onPressed: () async {
                   final confirmed = await showDialog<bool>(
                     context: context,
-                    builder: (dialogContext) => AlertDialog(
-                      title: const Text('Sign out?'),
-                      content: const Text(
-                        'You will need to sign in again to manage your school.',
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () =>
-                              Navigator.of(dialogContext).pop(false),
-                          child: const Text('Cancel'),
+                    builder:
+                        (dialogContext) => AlertDialog(
+                          title: const Text('Sign out?'),
+                          content: const Text(
+                            'You will need to sign in again to manage your school.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed:
+                                  () => Navigator.of(dialogContext).pop(false),
+                              child: const Text('Cancel'),
+                            ),
+                            FilledButton(
+                              onPressed:
+                                  () => Navigator.of(dialogContext).pop(true),
+                              child: const Text('Sign out'),
+                            ),
+                          ],
                         ),
-                        FilledButton(
-                          onPressed: () =>
-                              Navigator.of(dialogContext).pop(true),
-                          child: const Text('Sign out'),
-                        ),
-                      ],
-                    ),
                   );
                   if (confirmed ?? false) {
                     await ref.read(authControllerProvider.notifier).logout();
@@ -182,8 +186,7 @@ class _SchoolProfileCard extends ConsumerStatefulWidget {
   final School? school;
 
   @override
-  ConsumerState<_SchoolProfileCard> createState() =>
-      _SchoolProfileCardState();
+  ConsumerState<_SchoolProfileCard> createState() => _SchoolProfileCardState();
 }
 
 class _SchoolProfileCardState extends ConsumerState<_SchoolProfileCard> {
@@ -193,25 +196,27 @@ class _SchoolProfileCardState extends ConsumerState<_SchoolProfileCard> {
     final controller = TextEditingController();
     final name = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Name your school'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'School name'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
+      builder:
+          (dialogContext) => AlertDialog(
+            title: const Text('Name your school'),
+            content: TextField(
+              controller: controller,
+              autofocus: true,
+              decoration: const InputDecoration(labelText: 'School name'),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed:
+                    () =>
+                        Navigator.of(dialogContext).pop(controller.text.trim()),
+                child: const Text('Create'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.of(dialogContext).pop(controller.text.trim()),
-            child: const Text('Create'),
-          ),
-        ],
-      ),
     );
     controller.dispose();
     if (name == null || name.isEmpty) return;
@@ -223,32 +228,38 @@ class _SchoolProfileCardState extends ConsumerState<_SchoolProfileCard> {
     } on ApiException catch (error) {
       setState(() => _busy = false);
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.fieldMessage ?? error.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.fieldMessage ?? error.message)),
+        );
       }
     }
   }
 
-  Future<void> _renameSchool(BuildContext context, int id, String currentName) async {
+  Future<void> _renameSchool(
+    BuildContext context,
+    int id,
+    String currentName,
+  ) async {
     final controller = TextEditingController(text: currentName);
     final name = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Rename school'),
-        content: TextField(controller: controller, autofocus: true),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
+      builder:
+          (dialogContext) => AlertDialog(
+            title: const Text('Rename school'),
+            content: TextField(controller: controller, autofocus: true),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed:
+                    () =>
+                        Navigator.of(dialogContext).pop(controller.text.trim()),
+                child: const Text('Save'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.of(dialogContext).pop(controller.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
     );
     controller.dispose();
     if (name == null || name.isEmpty || name == currentName) return;
@@ -262,9 +273,9 @@ class _SchoolProfileCardState extends ConsumerState<_SchoolProfileCard> {
     } on ApiException catch (error) {
       setState(() => _busy = false);
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.fieldMessage ?? error.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.fieldMessage ?? error.message)),
+        );
       }
     }
   }
@@ -286,9 +297,9 @@ class _SchoolProfileCardState extends ConsumerState<_SchoolProfileCard> {
     } on ApiException catch (error) {
       setState(() => _busy = false);
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.fieldMessage ?? error.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.fieldMessage ?? error.message)),
+        );
       }
     }
   }
@@ -327,12 +338,12 @@ class _SchoolProfileCardState extends ConsumerState<_SchoolProfileCard> {
               child: CircleAvatar(
                 radius: 28,
                 backgroundColor: palette.indigoSoft,
-                backgroundImage: school.logo != null
-                    ? NetworkImage(school.logo!)
-                    : null,
-                child: school.logo == null
-                    ? Icon(Icons.apartment_rounded, color: palette.indigo)
-                    : null,
+                backgroundImage:
+                    school.logo != null ? NetworkImage(school.logo!) : null,
+                child:
+                    school.logo == null
+                        ? Icon(Icons.apartment_rounded, color: palette.indigo)
+                        : null,
               ),
             ),
           ),
@@ -347,9 +358,9 @@ class _SchoolProfileCardState extends ConsumerState<_SchoolProfileCard> {
                 ),
                 Text(
                   'Tap the logo to change it',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelSmall?.copyWith(color: palette.textSecondary),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: palette.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -357,9 +368,10 @@ class _SchoolProfileCardState extends ConsumerState<_SchoolProfileCard> {
           IconButton(
             icon: const Icon(Icons.edit_rounded),
             tooltip: 'Rename',
-            onPressed: _busy
-                ? null
-                : () => _renameSchool(context, school.id, school.name),
+            onPressed:
+                _busy
+                    ? null
+                    : () => _renameSchool(context, school.id, school.name),
           ),
         ],
       ),

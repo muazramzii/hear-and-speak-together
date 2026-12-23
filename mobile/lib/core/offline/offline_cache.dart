@@ -40,10 +40,7 @@ class OfflineCache {
     Map<String, dynamic> rawJson,
   ) async {
     final prefs = await _preferences;
-    await prefs.setString(
-      '$_progressPrefix$profileId',
-      jsonEncode(rawJson),
-    );
+    await prefs.setString('$_progressPrefix$profileId', jsonEncode(rawJson));
   }
 
   Future<Map<String, dynamic>?> readProgressReport(int profileId) async {

@@ -25,13 +25,17 @@ class ClassroomRepository {
 
   final Dio _dio;
 
-  Future<List<Classroom>> fetchClassrooms({bool? active, String? search}) async {
+  Future<List<Classroom>> fetchClassrooms({
+    bool? active,
+    String? search,
+  }) async {
     try {
       final response = await _dio.get<List<dynamic>>(
         '/classrooms/',
         queryParameters: {
           if (active != null) 'active': active,
-          if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+          if (search != null && search.trim().isNotEmpty)
+            'search': search.trim(),
         },
       );
       return (response.data ?? const [])
@@ -145,11 +149,12 @@ class ClassroomRepository {
       );
       final data = response.data!;
       return ClassroomTransferResult(
-        previousClassroom: data['previous_classroom'] == null
-            ? null
-            : Classroom.fromJson(
-                data['previous_classroom'] as Map<String, dynamic>,
-              ),
+        previousClassroom:
+            data['previous_classroom'] == null
+                ? null
+                : Classroom.fromJson(
+                  data['previous_classroom'] as Map<String, dynamic>,
+                ),
         classroom: ClassroomDetail.fromJson(
           data['classroom'] as Map<String, dynamic>,
         ),

@@ -67,7 +67,9 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
         trend == null) {
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Report data is still loading - try again in a moment.'),
+          content: Text(
+            'Report data is still loading - try again in a moment.',
+          ),
         ),
       );
       return;
@@ -103,11 +105,12 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
       if (!context.mounted) return;
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => ReportPreviewScreen(
-            title: 'School Report',
-            fileName: SchoolPdfReportBuilder.fileName(school, generatedAt),
-            bytes: bytes,
-          ),
+          builder:
+              (_) => ReportPreviewScreen(
+                title: 'School Report',
+                fileName: SchoolPdfReportBuilder.fileName(school, generatedAt),
+                bytes: bytes,
+              ),
         ),
       );
     } catch (_) {
@@ -116,7 +119,9 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
       // rendering problem, e.g. malformed logo bytes reaching
       // pw.MemoryImage, not a network error worth parsing for detail.
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not generate the report. Try again.')),
+        const SnackBar(
+          content: Text('Could not generate the report. Try again.'),
+        ),
       );
     }
   }
@@ -131,9 +136,7 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
 
     if (classrooms == null || classrooms.isEmpty || school == null) {
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('No active classrooms to report on yet.'),
-        ),
+        const SnackBar(content: Text('No active classrooms to report on yet.')),
       );
       return;
     }
@@ -147,20 +150,21 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => PopScope(
-        // `barrierDismissible: false` only blocks tap-outside; without
-        // this, the system back button can still pop the dialog while
-        // the fetch below is in flight, and the unconditional pop() on
-        // completion would then close whatever route is on top instead
-        // - in practice, the Reports screen itself.
-        canPop: false,
-        child: Center(
-          child: Semantics(
-            label: 'Preparing classroom report',
-            child: const CircularProgressIndicator(),
+      builder:
+          (_) => PopScope(
+            // `barrierDismissible: false` only blocks tap-outside; without
+            // this, the system back button can still pop the dialog while
+            // the fetch below is in flight, and the unconditional pop() on
+            // completion would then close whatever route is on top instead
+            // - in practice, the Reports screen itself.
+            canPop: false,
+            child: Center(
+              child: Semantics(
+                label: 'Preparing classroom report',
+                child: const CircularProgressIndicator(),
+              ),
+            ),
           ),
-        ),
-      ),
     );
 
     try {
@@ -192,11 +196,15 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
       Navigator.of(context).pop();
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => ReportPreviewScreen(
-            title: detail.name,
-            fileName: ClassroomPdfReportBuilder.fileName(detail, generatedAt),
-            bytes: bytes,
-          ),
+          builder:
+              (_) => ReportPreviewScreen(
+                title: detail.name,
+                fileName: ClassroomPdfReportBuilder.fileName(
+                  detail,
+                  generatedAt,
+                ),
+                bytes: bytes,
+              ),
         ),
       );
     } on ApiException catch (error) {
@@ -233,16 +241,17 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
                   _pickClassroomAndExport(context, ref);
               }
             },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: _ExportChoice.school,
-                child: Text('Export school report'),
-              ),
-              PopupMenuItem(
-                value: _ExportChoice.classroom,
-                child: Text('Export classroom report'),
-              ),
-            ],
+            itemBuilder:
+                (context) => const [
+                  PopupMenuItem(
+                    value: _ExportChoice.school,
+                    child: Text('Export school report'),
+                  ),
+                  PopupMenuItem(
+                    value: _ExportChoice.classroom,
+                    child: Text('Export classroom report'),
+                  ),
+                ],
           ),
         ],
       ),
@@ -253,10 +262,11 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
             Expanded(
               child: overviewAsync.when(
                 loading: () => const _ReportsSkeleton(),
-                error: (error, _) => _ErrorState(
-                  message: error is ApiException ? error.message : '$error',
-                  onRetry: () => ref.invalidate(schoolOverviewProvider),
-                ),
+                error:
+                    (error, _) => _ErrorState(
+                      message: error is ApiException ? error.message : '$error',
+                      onRetry: () => ref.invalidate(schoolOverviewProvider),
+                    ),
                 data: (overview) {
                   if (overview.totalStudents == 0) {
                     return const _NoReportYetState();
@@ -286,17 +296,19 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
                               Expanded(
                                 child: MetricTile(
                                   label: 'Weekly avg',
-                                  value: overview.weeklyAverageScore == null
-                                      ? '—'
-                                      : '${overview.weeklyAverageScore}%',
+                                  value:
+                                      overview.weeklyAverageScore == null
+                                          ? '—'
+                                          : '${overview.weeklyAverageScore}%',
                                 ),
                               ),
                               Expanded(
                                 child: MetricTile(
                                   label: 'Monthly avg',
-                                  value: overview.monthlyAverageScore == null
-                                      ? '—'
-                                      : '${overview.monthlyAverageScore}%',
+                                  value:
+                                      overview.monthlyAverageScore == null
+                                          ? '—'
+                                          : '${overview.monthlyAverageScore}%',
                                 ),
                               ),
                             ],
@@ -307,15 +319,22 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
                         const _SectionTitle('Classroom Performance'),
                         const SizedBox(height: 12),
                         classroomsAsync.when(
-                          loading: () =>
-                              const SkeletonBox(height: 140, borderRadius: 16),
-                          error: (error, _) => _ErrorState(
-                            message: error is ApiException
-                                ? error.message
-                                : '$error',
-                            onRetry: () =>
-                                ref.invalidate(classroomAnalyticsProvider),
-                          ),
+                          loading:
+                              () => const SkeletonBox(
+                                height: 140,
+                                borderRadius: 16,
+                              ),
+                          error:
+                              (error, _) => _ErrorState(
+                                message:
+                                    error is ApiException
+                                        ? error.message
+                                        : '$error',
+                                onRetry:
+                                    () => ref.invalidate(
+                                      classroomAnalyticsProvider,
+                                    ),
+                              ),
                           data: (classrooms) {
                             if (classrooms.isEmpty) {
                               return const AnalyticsCard(
@@ -337,7 +356,8 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
                                     HeatBar(
                                       label: classrooms[i].classroomName,
                                       value:
-                                          classrooms[i].averagePronunciationScore,
+                                          classrooms[i]
+                                              .averagePronunciationScore,
                                       subtitle:
                                           '${classrooms[i].teacherCount} teachers · '
                                           '${classrooms[i].studentCount} students',
@@ -353,15 +373,21 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
                         const _SectionTitle('Weak Phonemes'),
                         const SizedBox(height: 12),
                         phonemesAsync.when(
-                          loading: () =>
-                              const SkeletonBox(height: 140, borderRadius: 16),
-                          error: (error, _) => _ErrorState(
-                            message: error is ApiException
-                                ? error.message
-                                : '$error',
-                            onRetry: () =>
-                                ref.invalidate(weakestPhonemesProvider),
-                          ),
+                          loading:
+                              () => const SkeletonBox(
+                                height: 140,
+                                borderRadius: 16,
+                              ),
+                          error:
+                              (error, _) => _ErrorState(
+                                message:
+                                    error is ApiException
+                                        ? error.message
+                                        : '$error',
+                                onRetry:
+                                    () =>
+                                        ref.invalidate(weakestPhonemesProvider),
+                              ),
                           data: (phonemes) {
                             if (phonemes.isEmpty) {
                               return const AnalyticsCard(
@@ -402,14 +428,20 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 12),
                         trendAsync.when(
-                          loading: () =>
-                              const SkeletonBox(height: 180, borderRadius: 16),
-                          error: (error, _) => _ErrorState(
-                            message: error is ApiException
-                                ? error.message
-                                : '$error',
-                            onRetry: () => ref.invalidate(reportTrendProvider),
-                          ),
+                          loading:
+                              () => const SkeletonBox(
+                                height: 180,
+                                borderRadius: 16,
+                              ),
+                          error:
+                              (error, _) => _ErrorState(
+                                message:
+                                    error is ApiException
+                                        ? error.message
+                                        : '$error',
+                                onRetry:
+                                    () => ref.invalidate(reportTrendProvider),
+                              ),
                           data: (trend) {
                             final hasActivity = trend.any(
                               (point) => point.attempts > 0,
@@ -434,15 +466,22 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
                         const _SectionTitle('Completion Rate'),
                         const SizedBox(height: 12),
                         classroomsAsync.when(
-                          loading: () =>
-                              const SkeletonBox(height: 140, borderRadius: 16),
-                          error: (error, _) => _ErrorState(
-                            message: error is ApiException
-                                ? error.message
-                                : '$error',
-                            onRetry: () =>
-                                ref.invalidate(classroomAnalyticsProvider),
-                          ),
+                          loading:
+                              () => const SkeletonBox(
+                                height: 140,
+                                borderRadius: 16,
+                              ),
+                          error:
+                              (error, _) => _ErrorState(
+                                message:
+                                    error is ApiException
+                                        ? error.message
+                                        : '$error',
+                                onRetry:
+                                    () => ref.invalidate(
+                                      classroomAnalyticsProvider,
+                                    ),
+                              ),
                           data: (classrooms) {
                             if (classrooms.isEmpty) {
                               return const AnalyticsCard(
@@ -463,8 +502,8 @@ class SchoolAdminReportsScreen extends ConsumerWidget {
                                     if (i > 0) const Divider(height: 24),
                                     HeatBar(
                                       label: classrooms[i].classroomName,
-                                      value: classrooms[i].completionRate
-                                          .round(),
+                                      value:
+                                          classrooms[i].completionRate.round(),
                                       subtitle: 'Lesson completion',
                                     ),
                                   ],
@@ -570,8 +609,9 @@ class _ReportRangeFilter extends ConsumerWidget {
                   if (preset == ReportRangePreset.custom) {
                     _pickCustomStart(context, ref);
                   } else {
-                    ref.read(reportDateRangeProvider.notifier).state =
-                        ReportDateRange(preset: preset);
+                    ref
+                        .read(reportDateRangeProvider.notifier)
+                        .state = ReportDateRange(preset: preset);
                   }
                 },
               ),

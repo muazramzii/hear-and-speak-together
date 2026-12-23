@@ -39,15 +39,18 @@ class SchoolAdminDashboardScreen extends ConsumerWidget {
             Expanded(
               child: schoolAsync.when(
                 loading: () => const SchoolAdminDashboardSkeleton(),
-                error: (error, _) => _ErrorState(
-                  message: error is ApiException ? error.message : '$error',
-                  onRetry: () => ref.invalidate(mySchoolProvider),
-                ),
+                error:
+                    (error, _) => _ErrorState(
+                      message: error is ApiException ? error.message : '$error',
+                      onRetry: () => ref.invalidate(mySchoolProvider),
+                    ),
                 data: (school) {
                   if (school == null) {
                     return _NoSchoolYetState(
-                      onSetUp: () =>
-                          context.goNamed(AppRoutes.schoolAdminSettingsName),
+                      onSetUp:
+                          () => context.goNamed(
+                            AppRoutes.schoolAdminSettingsName,
+                          ),
                     );
                   }
                   return RefreshIndicator(
@@ -92,7 +95,10 @@ class _NoSchoolYetState extends StatelessWidget {
                   'teachers and tracking progress.',
             ),
             const SizedBox(height: 8),
-            FilledButton(onPressed: onSetUp, child: const Text('Go to Settings')),
+            FilledButton(
+              onPressed: onSetUp,
+              child: const Text('Go to Settings'),
+            ),
           ],
         ),
       ),
@@ -116,10 +122,11 @@ class _DashboardBody extends ConsumerWidget {
         const SizedBox(height: 20),
         overviewAsync.when(
           loading: () => const SchoolAdminDashboardSkeleton(),
-          error: (error, _) => _ErrorState(
-            message: error is ApiException ? error.message : '$error',
-            onRetry: () => ref.invalidate(schoolOverviewProvider),
-          ),
+          error:
+              (error, _) => _ErrorState(
+                message: error is ApiException ? error.message : '$error',
+                onRetry: () => ref.invalidate(schoolOverviewProvider),
+              ),
           data: (overview) => _OverviewSections(overview: overview),
         ),
       ],
@@ -174,18 +181,20 @@ class _OverviewSections extends ConsumerWidget {
               Expanded(
                 child: MetricTile(
                   label: 'Weekly average',
-                  value: overview.weeklyAverageScore == null
-                      ? '—'
-                      : '${overview.weeklyAverageScore}%',
+                  value:
+                      overview.weeklyAverageScore == null
+                          ? '—'
+                          : '${overview.weeklyAverageScore}%',
                   icon: Icons.trending_up_rounded,
                 ),
               ),
               Expanded(
                 child: MetricTile(
                   label: 'Monthly average',
-                  value: overview.monthlyAverageScore == null
-                      ? '—'
-                      : '${overview.monthlyAverageScore}%',
+                  value:
+                      overview.monthlyAverageScore == null
+                          ? '—'
+                          : '${overview.monthlyAverageScore}%',
                   icon: Icons.calendar_month_rounded,
                 ),
               ),
@@ -208,10 +217,11 @@ class _OverviewSections extends ConsumerWidget {
         const SizedBox(height: 12),
         phonemesAsync.when(
           loading: () => const SkeletonBox(height: 120, borderRadius: 16),
-          error: (error, _) => _ErrorState(
-            message: error is ApiException ? error.message : '$error',
-            onRetry: () => ref.invalidate(weakestPhonemesProvider),
-          ),
+          error:
+              (error, _) => _ErrorState(
+                message: error is ApiException ? error.message : '$error',
+                onRetry: () => ref.invalidate(weakestPhonemesProvider),
+              ),
           data: (phonemes) {
             final top5 = phonemes.take(5).toList();
             if (top5.isEmpty) {
@@ -248,16 +258,18 @@ class _OverviewSections extends ConsumerWidget {
         const SizedBox(height: 12),
         trendAsync.when(
           loading: () => const SkeletonBox(height: 120, borderRadius: 16),
-          error: (error, _) => _ErrorState(
-            message: error is ApiException ? error.message : '$error',
-            onRetry: () => ref.invalidate(dailyTrendsProvider),
-          ),
+          error:
+              (error, _) => _ErrorState(
+                message: error is ApiException ? error.message : '$error',
+                onRetry: () => ref.invalidate(dailyTrendsProvider),
+              ),
           data: (trend) {
-            final active = trend
-                .where((day) => day.attempts > 0)
-                .toList()
-                .reversed
-                .toList();
+            final active =
+                trend
+                    .where((day) => day.attempts > 0)
+                    .toList()
+                    .reversed
+                    .toList();
             if (active.isEmpty) {
               return const AnalyticsCard(
                 child: ParentEmptyState(
