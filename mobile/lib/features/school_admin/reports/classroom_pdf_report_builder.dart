@@ -36,15 +36,16 @@ class ClassroomPdfReportBuilder {
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(32),
         header: (context) => _header(school, classroom, generatedAt),
-        build: (context) => [
-          _summarySection(classroom, analytics),
-          pw.SizedBox(height: 20),
-          _teacherSection(classroom),
-          pw.SizedBox(height: 20),
-          _phonemeSection(phonemes),
-          pw.SizedBox(height: 20),
-          _recentActivitySection(recentActivity),
-        ],
+        build:
+            (context) => [
+              _summarySection(classroom, analytics),
+              pw.SizedBox(height: 20),
+              _teacherSection(classroom),
+              pw.SizedBox(height: 20),
+              _phonemeSection(phonemes),
+              pw.SizedBox(height: 20),
+              _recentActivitySection(recentActivity),
+            ],
       ),
     );
 
@@ -192,9 +193,7 @@ class ClassroomPdfReportBuilder {
             pw.SizedBox(width: 12),
             _metricBox(
               'Completion rate',
-              analytics == null
-                  ? '-'
-                  : '${analytics.completionRate.round()}%',
+              analytics == null ? '-' : '${analytics.completionRate.round()}%',
             ),
           ],
         ),
@@ -320,7 +319,7 @@ class ClassroomPdfReportBuilder {
                         point.attempts == 0
                             ? 'No practice'
                             : '${point.attempts} attempts · '
-                                  '${point.averageScore}% average',
+                                '${point.averageScore}% average',
                         style: pw.TextStyle(
                           fontSize: 9,
                           color: point.attempts == 0 ? _slate : _emerald,

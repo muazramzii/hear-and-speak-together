@@ -30,7 +30,9 @@ class ParentReportsScreen extends ConsumerWidget {
     if (report == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Report data is still loading - try again in a moment.'),
+          content: Text(
+            'Report data is still loading - try again in a moment.',
+          ),
         ),
       );
       return;

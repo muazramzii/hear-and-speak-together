@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="414" role="img">
+<title>Warm speech latency · P95</title>
+<rect width="100%" height="100%" fill="#f5f8fc"/>
+<g font-family="Arial,sans-serif" fill="#142941">
+<text x="24" y="32" font-size="22" font-weight="bold">Warm speech latency · P95</text>
+<text x="24" y="57" font-size="14">Lower is better · EN English · MS Malay · synthetic includes stress tests</text>
+<text x="24" y="97">EN   human / base CPU</text>
+<rect x="264" y="82" width="105" height="19" fill="#115e8a"/>
+<text x="381" y="97">937.8 ms</text>
+<text x="24" y="136">EN   human / small CPU</text>
+<rect x="264" y="121" width="349" height="19" fill="#087765"/>
+<text x="625" y="136">3121.7 ms</text>
+<text x="24" y="175">MS   human / base CPU</text>
+<rect x="264" y="160" width="142" height="19" fill="#115e8a"/>
+<text x="418" y="175">1269.8 ms</text>
+<text x="24" y="214">MS   human / small CPU</text>
+<rect x="264" y="199" width="450" height="19" fill="#087765"/>
+<text x="726" y="214">4020.9 ms</text>
+<text x="24" y="253">EN   synthetic / base CPU</text>
+<rect x="264" y="238" width="115" height="19" fill="#115e8a"/>
+<text x="391" y="253">1028.2 ms</text>
+<text x="24" y="292">EN   synthetic / small CPU</text>
+<rect x="264" y="277" width="341" height="19" fill="#087765"/>
+<text x="617" y="292">3048.2 ms</text>
+<text x="24" y="331">MS   synthetic / base CPU</text>
+<rect x="264" y="316" width="138" height="19" fill="#115e8a"/>
+<text x="414" y="331">1237.5 ms</text>
+<text x="24" y="370">MS   synthetic / small CPU</text>
+<rect x="264" y="355" width="370" height="19" fill="#087765"/>
+<text x="646" y="370">3308.6 ms</text>
+</g></svg>

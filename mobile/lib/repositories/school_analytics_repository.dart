@@ -57,9 +57,8 @@ class SchoolAnalyticsRepository {
       );
       return (response.data ?? const [])
           .map(
-            (row) => PhonemeAnalytics.fromJson(
-              (row as Map).cast<String, dynamic>(),
-            ),
+            (row) =>
+                PhonemeAnalytics.fromJson((row as Map).cast<String, dynamic>()),
           )
           .toList();
     } on DioException catch (error) {
@@ -81,8 +80,7 @@ class SchoolAnalyticsRepository {
       );
       return (response.data ?? const [])
           .map(
-            (row) =>
-                DailyTrend.fromJson((row as Map).cast<String, dynamic>()),
+            (row) => DailyTrend.fromJson((row as Map).cast<String, dynamic>()),
           )
           .toList();
     } on DioException catch (error) {
@@ -117,9 +115,7 @@ final weakestPhonemesProvider =
           .fetchWeakestPhonemes();
     });
 
-final dailyTrendsProvider = FutureProvider.autoDispose<List<DailyTrend>>((
-  ref,
-) {
+final dailyTrendsProvider = FutureProvider.autoDispose<List<DailyTrend>>((ref) {
   return ref.watch(schoolAnalyticsRepositoryProvider).fetchTrends();
 });
 
@@ -132,9 +128,7 @@ final reportDateRangeProvider = StateProvider.autoDispose<ReportDateRange>(
   (ref) => ReportDateRange.last7Days,
 );
 
-final reportTrendProvider = FutureProvider.autoDispose<List<DailyTrend>>((
-  ref,
-) {
+final reportTrendProvider = FutureProvider.autoDispose<List<DailyTrend>>((ref) {
   final range = ref.watch(reportDateRangeProvider);
   return ref
       .watch(schoolAnalyticsRepositoryProvider)

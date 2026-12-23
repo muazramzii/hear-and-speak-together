@@ -46,3 +46,28 @@ Thumbs.db
 
 # Generated localizations (recreated by `flutter pub get` via generate: true)
 mobile/lib/l10n/generated/
+
+# Model snapshots, voice data and private benchmark intermediates
+*.wav
+*.mp3
+*.ogg
+*.flac
+*.m4a
+*.safetensors
+*.onnx
+*.pt
+*.pth
+model.bin
+**/models--*/
+ai/benchmarks/raw*/
+ai/benchmarks/fixtures*/
+ai/benchmarks/measured/
+ai/benchmarks/cache/
+ai/benchmarks/results/*
+!ai/benchmarks/results/summary.json
+!ai/benchmarks/results/comparison.csv
+!ai/benchmarks/results/wer.svg
+!ai/benchmarks/results/latency.svg
+.codex/
+.claude/
+.agents/

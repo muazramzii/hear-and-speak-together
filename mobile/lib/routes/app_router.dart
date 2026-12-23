@@ -445,7 +445,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.schoolAdminClassrooms,
                 name: AppRoutes.schoolAdminClassroomsName,
-                builder: (context, state) => const SchoolAdminClassroomsScreen(),
+                builder:
+                    (context, state) => const SchoolAdminClassroomsScreen(),
                 routes: [
                   GoRoute(
                     path: AppRoutes.schoolAdminClassroomDetail,
@@ -530,9 +531,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       final onParentRoute = location.startsWith(AppRoutes.parentRoot);
-      final onSchoolAdminRoute = location.startsWith(
-        AppRoutes.schoolAdminRoot,
-      );
+      final onSchoolAdminRoute = location.startsWith(AppRoutes.schoolAdminRoot);
       final supervisesStudents = auth.user?.role.supervisesStudents ?? false;
       final isSchoolAdmin = auth.user?.role.isSchoolAdmin ?? false;
 

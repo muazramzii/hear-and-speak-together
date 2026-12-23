@@ -1,0 +1,9 @@
+**
+!ai/
+!ai/benchmarks/
+!ai/benchmarks/*.py
+!ai/benchmarks/public.json
+!ai/benchmarks/requirements.lock
+!docs/
+!docs/models/
+!docs/models/registry.json

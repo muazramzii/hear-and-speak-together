@@ -60,15 +60,13 @@ class ReportDateRange {
     return span.clamp(1, maxReportRangeDays);
   }
 
-  ReportDateRange copyWith({
-    ReportRangePreset? preset,
-    DateTime? customStart,
-  }) {
+  ReportDateRange copyWith({ReportRangePreset? preset, DateTime? customStart}) {
     return ReportDateRange(
       preset: preset ?? this.preset,
-      customStart: preset == ReportRangePreset.custom
-          ? (customStart ?? this.customStart)
-          : null,
+      customStart:
+          preset == ReportRangePreset.custom
+              ? (customStart ?? this.customStart)
+              : null,
     );
   }
 }

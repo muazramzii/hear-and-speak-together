@@ -49,90 +49,96 @@ class SchoolAdminClassroomDetailScreen extends ConsumerWidget {
       body: SafeArea(
         child: detailAsync.when(
           loading: () => const _DetailSkeleton(),
-          error: (error, _) => _ErrorState(
-            message: error is ApiException ? error.message : '$error',
-            onRetry: () =>
-                ref.invalidate(classroomDetailProvider(classroomId)),
-          ),
-          data: (detail) => RefreshIndicator(
-            onRefresh: () async =>
-                ref.invalidate(classroomDetailProvider(classroomId)),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                _HeaderCard(detail: detail),
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          error:
+              (error, _) => _ErrorState(
+                message: error is ApiException ? error.message : '$error',
+                onRetry:
+                    () => ref.invalidate(classroomDetailProvider(classroomId)),
+              ),
+          data:
+              (detail) => RefreshIndicator(
+                onRefresh:
+                    () async =>
+                        ref.invalidate(classroomDetailProvider(classroomId)),
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
                   children: [
+                    _HeaderCard(detail: detail),
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Teachers',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        TextButton.icon(
+                          onPressed:
+                              () => _openAssignTeacherSheet(
+                                context,
+                                ref,
+                                classroomId,
+                              ),
+                          icon: const Icon(Icons.person_add_alt_1_rounded),
+                          label: const Text('Assign'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    if (detail.staff.isEmpty)
+                      const AnalyticsCard(
+                        child: ParentEmptyState(
+                          icon: Icons.school_outlined,
+                          message:
+                              'No teachers assigned to this classroom yet.',
+                        ),
+                      )
+                    else
+                      AnalyticsCard(
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < detail.staff.length; i++) ...[
+                              if (i > 0) const Divider(height: 24),
+                              _StaffRow(
+                                member: detail.staff[i],
+                                classroomId: classroomId,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 24),
                     Text(
-                      'Teachers',
+                      'Students',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    TextButton.icon(
-                      onPressed: () => _openAssignTeacherSheet(
-                        context,
-                        ref,
-                        classroomId,
+                    const SizedBox(height: 8),
+                    AnalyticsCard(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: MetricTile(
+                              label: 'Enrolled',
+                              value: '${detail.studentCount}',
+                              icon: Icons.groups_rounded,
+                            ),
+                          ),
+                          FilledButton.icon(
+                            onPressed:
+                                () => _openTransferStudentSheet(
+                                  context,
+                                  ref,
+                                  classroomId,
+                                ),
+                            icon: const Icon(Icons.swap_horiz_rounded),
+                            label: const Text('Transfer student'),
+                          ),
+                        ],
                       ),
-                      icon: const Icon(Icons.person_add_alt_1_rounded),
-                      label: const Text('Assign'),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                if (detail.staff.isEmpty)
-                  const AnalyticsCard(
-                    child: ParentEmptyState(
-                      icon: Icons.school_outlined,
-                      message: 'No teachers assigned to this classroom yet.',
-                    ),
-                  )
-                else
-                  AnalyticsCard(
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < detail.staff.length; i++) ...[
-                          if (i > 0) const Divider(height: 24),
-                          _StaffRow(
-                            member: detail.staff[i],
-                            classroomId: classroomId,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                const SizedBox(height: 24),
-                Text(
-                  'Students',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                AnalyticsCard(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: MetricTile(
-                          label: 'Enrolled',
-                          value: '${detail.studentCount}',
-                          icon: Icons.groups_rounded,
-                        ),
-                      ),
-                      FilledButton.icon(
-                        onPressed: () => _openTransferStudentSheet(
-                          context,
-                          ref,
-                          classroomId,
-                        ),
-                        icon: const Icon(Icons.swap_horiz_rounded),
-                        label: const Text('Transfer student'),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
         ),
       ),
     );
@@ -250,23 +256,24 @@ class _StaffRow extends ConsumerWidget {
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Remove teacher'),
-        content: Text(
-          'Remove ${member.teacherName} from this classroom? Their '
-          'account is not affected.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+      builder:
+          (dialogContext) => AlertDialog(
+            title: const Text('Remove teacher'),
+            content: Text(
+              'Remove ${member.teacherName} from this classroom? Their '
+              'account is not affected.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Remove'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Remove'),
-          ),
-        ],
-      ),
     );
     if (!(confirmed ?? false)) return;
 
@@ -280,9 +287,9 @@ class _StaffRow extends ConsumerWidget {
       ref.invalidate(classroomDetailProvider(classroomId));
     } on ApiException catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.fieldMessage ?? error.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.fieldMessage ?? error.message)),
+        );
       }
     }
   }
@@ -300,7 +307,10 @@ class _StaffRow extends ConsumerWidget {
             member.teacherName.isEmpty
                 ? '?'
                 : member.teacherName[0].toUpperCase(),
-            style: TextStyle(color: palette.indigo, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              color: palette.indigo,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
         const SizedBox(width: 12),
@@ -391,7 +401,10 @@ class _AssignTeacherSheetState extends ConsumerState<_AssignTeacherSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Assign a teacher', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            'Assign a teacher',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: 4),
           Text(
             "Find the teacher's ID from the Teachers list once they've "
@@ -436,9 +449,10 @@ class _AssignTeacherSheetState extends ConsumerState<_AssignTeacherSheet> {
               DropdownMenuItem(value: 'ASSISTANT', child: Text('Assistant')),
               DropdownMenuItem(value: 'THERAPIST', child: Text('Therapist')),
             ],
-            onChanged: _busy
-                ? null
-                : (value) => setState(() => _role = value ?? _role),
+            onChanged:
+                _busy
+                    ? null
+                    : (value) => setState(() => _role = value ?? _role),
           ),
           const SizedBox(height: 20),
 
@@ -462,8 +476,7 @@ class _TransferStudentSheet extends ConsumerStatefulWidget {
       _TransferStudentSheetState();
 }
 
-class _TransferStudentSheetState
-    extends ConsumerState<_TransferStudentSheet> {
+class _TransferStudentSheetState extends ConsumerState<_TransferStudentSheet> {
   final _profileId = TextEditingController();
   bool _busy = false;
   String? _error;

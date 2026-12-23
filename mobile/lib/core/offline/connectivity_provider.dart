@@ -18,8 +18,7 @@ final connectivityProvider = StreamProvider<bool>((ref) {
 /// Defaults to "online" so a slow first read never blocks a request that
 /// would have succeeded.
 final isOnlineNowProvider = Provider<bool>((ref) {
-  return ref.watch(connectivityProvider).maybeWhen(
-    data: (isOnline) => isOnline,
-    orElse: () => true,
-  );
+  return ref
+      .watch(connectivityProvider)
+      .maybeWhen(data: (isOnline) => isOnline, orElse: () => true);
 });

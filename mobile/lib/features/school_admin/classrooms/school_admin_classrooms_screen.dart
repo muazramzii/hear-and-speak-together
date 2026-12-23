@@ -89,8 +89,9 @@ class _SchoolAdminClassroomsScreenState
                     label: const Text('Active only'),
                     selected: filter.activeOnly,
                     onSelected: (selected) {
-                      ref.read(classroomListFilterProvider.notifier).state =
-                          filter.copyWith(activeOnly: selected);
+                      ref
+                          .read(classroomListFilterProvider.notifier)
+                          .state = filter.copyWith(activeOnly: selected);
                     },
                   ),
                 ],
@@ -99,10 +100,11 @@ class _SchoolAdminClassroomsScreenState
             Expanded(
               child: classroomsAsync.when(
                 loading: () => const _ClassroomsSkeleton(),
-                error: (error, _) => _ErrorState(
-                  message: error is ApiException ? error.message : '$error',
-                  onRetry: () => ref.invalidate(classroomsProvider),
-                ),
+                error:
+                    (error, _) => _ErrorState(
+                      message: error is ApiException ? error.message : '$error',
+                      onRetry: () => ref.invalidate(classroomsProvider),
+                    ),
                 data: (classrooms) {
                   if (classrooms.isEmpty) {
                     return Center(
@@ -113,10 +115,11 @@ class _SchoolAdminClassroomsScreenState
                           children: [
                             ParentEmptyState(
                               icon: Icons.meeting_room_rounded,
-                              message: filter.search.isNotEmpty
-                                  ? 'No classrooms match "${filter.search}".'
-                                  : 'No classrooms yet. Create one to start '
-                                        'assigning teachers and students.',
+                              message:
+                                  filter.search.isNotEmpty
+                                      ? 'No classrooms match "${filter.search}".'
+                                      : 'No classrooms yet. Create one to start '
+                                          'assigning teachers and students.',
                             ),
                             const SizedBox(height: 8),
                             FilledButton.icon(
@@ -136,15 +139,17 @@ class _SchoolAdminClassroomsScreenState
                       padding: const EdgeInsets.all(16),
                       itemCount: classrooms.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) => _ClassroomCard(
-                        classroom: classrooms[index],
-                        onTap: () => context.goNamed(
-                          AppRoutes.schoolAdminClassroomDetailName,
-                          pathParameters: {
-                            'classroomId': '${classrooms[index].id}',
-                          },
-                        ),
-                      ),
+                      itemBuilder:
+                          (context, index) => _ClassroomCard(
+                            classroom: classrooms[index],
+                            onTap:
+                                () => context.goNamed(
+                                  AppRoutes.schoolAdminClassroomDetailName,
+                                  pathParameters: {
+                                    'classroomId': '${classrooms[index].id}',
+                                  },
+                                ),
+                          ),
                     ),
                   );
                 },
@@ -177,25 +182,27 @@ class _ClassroomCard extends ConsumerWidget {
     final controller = TextEditingController(text: classroom.name);
     final newName = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Rename classroom'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Classroom name'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
+      builder:
+          (dialogContext) => AlertDialog(
+            title: const Text('Rename classroom'),
+            content: TextField(
+              controller: controller,
+              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Classroom name'),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed:
+                    () =>
+                        Navigator.of(dialogContext).pop(controller.text.trim()),
+                child: const Text('Save'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.of(dialogContext).pop(controller.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
     );
     controller.dispose();
 
@@ -210,9 +217,9 @@ class _ClassroomCard extends ConsumerWidget {
       ref.invalidate(classroomsProvider);
     } on ApiException catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.fieldMessage ?? error.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.fieldMessage ?? error.message)),
+        );
       }
     }
   }
@@ -220,34 +227,37 @@ class _ClassroomCard extends ConsumerWidget {
   Future<void> _archive(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Archive classroom'),
-        content: Text(
-          '${classroom.name} will be hidden from active lists. Its staff, '
-          'students and history are kept, not deleted.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+      builder:
+          (dialogContext) => AlertDialog(
+            title: const Text('Archive classroom'),
+            content: Text(
+              '${classroom.name} will be hidden from active lists. Its staff, '
+              'students and history are kept, not deleted.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Archive'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Archive'),
-          ),
-        ],
-      ),
     );
     if (!(confirmed ?? false)) return;
 
     try {
-      await ref.read(classroomRepositoryProvider).archiveClassroom(classroom.id);
+      await ref
+          .read(classroomRepositoryProvider)
+          .archiveClassroom(classroom.id);
       ref.invalidate(classroomsProvider);
     } on ApiException catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.fieldMessage ?? error.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.fieldMessage ?? error.message)),
+        );
       }
     }
   }
@@ -338,10 +348,11 @@ class _ClassroomCard extends ConsumerWidget {
               if (value == 'rename') _rename(context, ref);
               if (value == 'archive') _archive(context, ref);
             },
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'rename', child: Text('Rename')),
-              PopupMenuItem(value: 'archive', child: Text('Archive')),
-            ],
+            itemBuilder:
+                (context) => const [
+                  PopupMenuItem(value: 'rename', child: Text('Rename')),
+                  PopupMenuItem(value: 'archive', child: Text('Archive')),
+                ],
           ),
         ],
       ),

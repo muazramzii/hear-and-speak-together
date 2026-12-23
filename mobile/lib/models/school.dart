@@ -114,9 +114,13 @@ class ClassroomDetail extends Classroom {
       classroomCode: json['classroom_code'] as String? ?? '',
       isActive: json['is_active'] as bool? ?? true,
       studentCount: json['student_count'] as int? ?? 0,
-      staff: (json['staff'] as List<dynamic>? ?? const [])
-          .map((row) => ClassroomMembership.fromJson(row as Map<String, dynamic>))
-          .toList(),
+      staff:
+          (json['staff'] as List<dynamic>? ?? const [])
+              .map(
+                (row) =>
+                    ClassroomMembership.fromJson(row as Map<String, dynamic>),
+              )
+              .toList(),
     );
   }
 }
@@ -157,9 +161,10 @@ class TeacherInvitation {
       schoolName: json['school_name'] as String? ?? '',
       invitedByEmail: json['invited_by_email'] as String? ?? '',
       expiresAt: DateTime.parse(json['expires_at'] as String),
-      acceptedAt: json['accepted_at'] == null
-          ? null
-          : DateTime.parse(json['accepted_at'] as String),
+      acceptedAt:
+          json['accepted_at'] == null
+              ? null
+              : DateTime.parse(json['accepted_at'] as String),
       isActive: json['is_active'] as bool? ?? true,
     );
   }
